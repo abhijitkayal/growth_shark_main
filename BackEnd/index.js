@@ -38,6 +38,20 @@ app.use(
     credentials: true,
   })
 );
+
+// Explicitly handle OPTIONS preflight requests to avoid redirects
+// Some hosting platforms may issue redirects for unknown paths which
+// cause the browser preflight to fail with "Redirect is not allowed".
+app.options(
+  "*",
+  cors({
+    origin: true,
+    methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    allowedHeaders: ["Content-Type", "Authorization", "X-Requested-With", "Accept"],
+    credentials: true,
+  }),
+  (req, res) => res.sendStatus(200)
+);
 // ─── Error Handler ───────────────────────────────────────────────
 app.use((err, req, res, next) => {
   console.error("GLOBAL ERROR:", err.stack); // 👈 Check your terminal for this
