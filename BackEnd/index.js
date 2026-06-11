@@ -24,34 +24,31 @@ console.log("FRONTEND_URL:", process.env.FRONTEND_URL ? "Loaded ✅" : "Missing 
 
 // Initialize Express app
 const app = express();
-
+// Normalize incoming request paths to remove duplicate slashes
+// Example: '///api/auth/login' -> '/api/auth/login'
+app.use((req, res, next) => {
+  if (req.url && req.url.includes("//")) {
+    const normalized = req.url.replace(/\/\/+/, "/").replace(/\/\/+$/, "");
+    console.log("Normalized URL:", req.url, "->", normalized);
+    req.url = normalized;
+  }
+  next();
+});
 
 // CORS configuration – allow all origins (both production and development)
 // Using `origin: true` reflects the request origin in the Access-Control-Allow-Origin header.
-app.use(
-  cors({
-    origin: true,
-    // Allow common CRUD methods including DELETE and PUT so preflight succeeds
-    methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
-    // Expose and accept typical headers used by the frontend and by libraries like axios
-    allowedHeaders: ["Content-Type", "Authorization", "X-Requested-With", "Accept"],
-    credentials: true,
-  })
-);
+const corsOptions = {
+  origin: true,
+  methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+  allowedHeaders: ["Content-Type", "Authorization", "X-Requested-With", "Accept"],
+  credentials: true,
+};
+
+// Apply CORS as early middleware so preflight requests are handled before any routing or redirects
+app.use(cors(corsOptions));
 
 // Explicitly handle OPTIONS preflight requests to avoid redirects
-// Some hosting platforms may issue redirects for unknown paths which
-// cause the browser preflight to fail with "Redirect is not allowed".
-app.options(
-  "*",
-  cors({
-    origin: true,
-    methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
-    allowedHeaders: ["Content-Type", "Authorization", "X-Requested-With", "Accept"],
-    credentials: true,
-  }),
-  (req, res) => res.sendStatus(200)
-);
+app.options("*", cors(corsOptions), (req, res) => res.sendStatus(200));
 // ─── Error Handler ───────────────────────────────────────────────
 app.use((err, req, res, next) => {
   console.error("GLOBAL ERROR:", err.stack); // 👈 Check your terminal for this
