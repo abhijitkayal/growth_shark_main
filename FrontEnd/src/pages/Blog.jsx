@@ -62,12 +62,18 @@ export default function Blogs() {
                {blog.title}
             </h2>
 
-            <div
+            {/* <div
               className="text-black text-sm leading-7 line-clamp-3 mb-6"
               dangerouslySetInnerHTML={{
                 __html: blog.content,
               }}
-            />
+            /> */}
+            <p className="text-black text-sm leading-7 line-clamp-3 mb-6">
+  {blog.content
+    ?.replace(/<[^>]*>/g, "")
+    ?.replace(/&nbsp;/g, " ")
+    ?.trim()}
+</p>
 
             <button className="underline cursor-pointer text-black  rounded-lg " onClick={() => navigate(`/blog/${blog.permalink}`)}>
   Read More
