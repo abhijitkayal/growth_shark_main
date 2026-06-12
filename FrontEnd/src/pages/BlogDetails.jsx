@@ -172,7 +172,7 @@ export default function BlogDetails() {
         {keywords && <meta name="keywords" content={keywords} />}
         <link rel="canonical" href={canonical} />
       </Helmet>
-
+    <h1 className="text-4xl font-bold mt-8 mb-6 flex justify-center items-center">{blog.title}</h1>
       {imageUrl && (
         <img
           src={imageUrl}
@@ -181,7 +181,7 @@ export default function BlogDetails() {
         />
       )}
 
-      <h1 className="text-4xl font-bold mt-8 mb-6 flex justify-center items-center">{blog.title}</h1>
+      
 
       <div className="flex gap-10 items-start">
 
