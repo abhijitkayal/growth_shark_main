@@ -1,6 +1,7 @@
 import { useParams } from "react-router-dom";
 import { useEffect, useState } from "react";
 import axios from "axios";
+import { Helmet } from "react-helmet-async";
 
 export default function PortfolioDetails() {
   const { permalink } = useParams();
@@ -36,9 +37,17 @@ export default function PortfolioDetails() {
     );
   }
 
+  const baseUrl = import.meta.env.VITE_BASE_URL || (typeof window !== "undefined" ? window.location.origin : "");
+  const canonical = baseUrl ? `${baseUrl}/portfolio/${page.permalink || permalink}` : `/portfolio/${page.permalink || permalink}`;
+
   return (
     <div className="min-h-screen  text-black py-20">
       <div className="max-w-5xl mx-auto px-4 mt-30">
+        <Helmet>
+          <title>{page.metaTitle || page.title}</title>
+          <meta name="description" content={page.metaDescription || page.description || ""} />
+          <link rel="canonical" href={canonical} />
+        </Helmet>
 
         {page.featuredImage && (
           <img

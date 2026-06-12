@@ -193,8 +193,10 @@ import EditBlog from "./pages/EditBlog";
 // Canonical Helmet
 function CanonicalHelmet() {
   const location = useLocation();
-  const baseUrl = import.meta.env.VITE_BASE_URL || "http://localhost:5173";
-  const canonicalUrl = `${baseUrl}${location.pathname.replace(/\/$/, "")}`;
+  // Prefer explicit VITE_BASE_URL, otherwise derive from runtime origin (avoid localhost hardcode)
+  const baseUrl = import.meta.env.VITE_BASE_URL || (typeof window !== "undefined" ? window.location.origin : "");
+  const pathname = location.pathname.replace(/\/$/, "");
+  const canonicalUrl = baseUrl ? `${baseUrl}${pathname}` : pathname;
 
   return (
     <Helmet>
